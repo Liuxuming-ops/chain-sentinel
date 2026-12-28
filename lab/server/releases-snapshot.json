@@ -1,0 +1,487 @@
+{
+  "capturedAt": "2026-12-17T15:04:39.310Z",
+  "chains": {
+    "polygon": {
+      "repo": "maticnetwork/bor",
+      "capturedAt": "2026-12-17T15:04:39.310Z",
+      "telemetry": {
+        "height": 99209573,
+        "timestamp": "2026-12-17T15:04:42.000Z",
+        "blockTimeSec": 1.5,
+        "rpc": "https://polygon-bor-rpc.publicnode.com",
+        "hash": "0x741f5fcc2c57bdc8edc44ce4745ba46640db82ed23aa57e6f222c0e1b4cc631b"
+      },
+      "releases": [
+        {
+          "tag": "v2.13.0",
+          "title": "v2.13.0",
+          "publishedAt": "2026-12-07T16:35:46Z",
+          "link": "https://github.com/0xPolygon/bor/releases/tag/v2.13.0",
+          "body": "v2.13.0 is the stable release with the Salvador hardfork and the performance, sync and transaction pool changes tested in v2.13.0-beta … v2.13.0-beta5 . The code is v2.13.0-beta5 plus #2614 , which moves the mainnet Salvador block and sets the version to 2.13.0 .\n All mainnet nodes must upgrade before block 99034200 . \n Salvador hardfork\n Network \n Fork block \n Time \n Amoy \n 54483500 \n Activated Thu 2026-12-03, 13:58 UTC \n Mainnet \n 99034200 \n Mon 2026-12-14, ~14:00 UTC (estimated) \n Salvador recovers native POL from the five blocked addresses in the PIP proposal Recovery of funds held in blocked addresses following the Polymarket and Binance incidents ( #2546 , #2577 ).\n- The mainnet fork block moved from 98803800 (Thu Dec 10, used in the betas) to 99034200 ( #2614 ).\n- Nodes on an older version stop following the chain at the fork block. Upgraded nodes drop non-upgraded peers from that height (the fork ID changes to 0xf97dd23d ).\n- Nodes that use the built-in mainnet or amoy chain need no config change. Nodes that start from a genesis file need the genesis-mainnet-v1.json or genesis-amoy.json attached to this release.\n Highlights since v2.11.2 \n- Execution performance: receipt root derived while the state root is hashed ( #2523 ), fewer allocations in parallel trie commit ( #2522 ), MULMOD reciprocal cache ( #2310 ), and a new --precompile-cache flag, off by default ( #2431 ).\n- Transaction pool: hot reload of filtered addresses ( #2525 ), pending nonces kept across a pool reset ( #2519 ), later transactions re-queued when a conditional transaction is dropped ( #2414 ), rebroadcast and timeout fixes ( #2510 , #2476 ).\n- Sync and witnesses: retries without penalising the serving peer ( #2537 ), snap sync panic fix ( #2477 ), freezer stall fix ( #2474 ), pruning of witnesses for frozen blocks ( #2578 ).\n- Finality: milestones set the chain's finalized block ( #2226 ).\n- Block production: miner.baseFeeFloor producer policy ( #2541 ), stall and slow-announce metrics ( #2478 ), sequencer and preconf fixes ( #2480 , #2475 , #2504 , #2584 , #2585 ).\n- RPC, health and Heimdall: #2446 , #2485 , #2518 , #2530 , #2486 , and a /health head age check with optional HTTP 503 ( #2586 ).\n- Stability: a block deleted by a chain rewind is kept out of the block cache ( #2608 ).\n See the v2.13.0-beta , beta2 , beta3 , beta4 and beta5 release notes for details.\n Operator notes\n"
+        },
+        {
+          "tag": "v2.13.0-beta5",
+          "title": "v2.13.0-beta5",
+          "publishedAt": "2026-12-03T21:19:29Z",
+          "link": "https://github.com/0xPolygon/bor/releases/tag/v2.13.0-beta5",
+          "body": "v2.13.0-beta5 adds one fix on top of v2.13.0-beta4 and replaces it: after a chain rewind, a node could keep a deleted block in its in-memory block cache and then fail to import that block again until it was restarted ( #2608 ).\n- What went wrong. A rewind deletes the rewound blocks and then clears the block cache. A read of one of those blocks that finished just before the delete could put the block back into the cache just after the clear. The import then took the block for one it already had and failed with missing td . Every retry failed the same way, so the node stayed at that height while its peers moved on.\n- The fix. After caching a block it has just read, the node checks that the block is still stored and drops the cache entry if it is not.\n- Who is affected. This is not new in v2.13.0 : earlier releases have the same cache code. It needs a chain rewind and a read of the rewound block at the same moment, so it is rare, and a restart clears it.\n This is a pre-release for testnet validation. Mainnet operators should wait for the stable v2.13.0 . There is no schema change and no resync.\n Salvador hardfork\n Unchanged from v2.13.0-beta .\n Network \n Fork block \n Time \n Amoy \n 54483500 \n Activated Thu 2026-12-03, 13:58 UTC \n Mainnet \n 98803800 \n Thu 2026-12-10, ~14:00 UTC (estimated) \n- Amoy nodes need to run v2.13.0-beta or later to follow the chain past the fork block.\n- Nodes that use the built-in amoy or mainnet chain need no config change. Nodes that start from a genesis file need the genesis-amoy.json or genesis-mainnet-v1.json attached to this release.\n See the v2.13.0-beta release notes for the hardfork details and the full list of changes since v2.11.2 , the v2.13.0-beta2 release notes for the witness pruning fix, the v2.13.0-beta3 release notes for the sequencer consumer fixes, and the v2.13.0-beta4 release notes for the /health options.\n Operator notes\n- No config change and no new flags.\n- A node in this state stops advancing its head and repeats Synchronisation failed, dropping peer with missing td in its log. A restart recovers it on any version.\n What's Changed\n- core: keep a block deleted by a rewind out of the block cache by @cffls in #2608 \n Full Changelog : v2.13.0-beta4...v2.13.0-beta5"
+        },
+        {
+          "tag": "v2.13.0-beta4",
+          "title": "v2.13.0-beta4",
+          "publishedAt": "2026-12-02T21:42:20Z",
+          "link": "https://github.com/0xPolygon/bor/releases/tag/v2.13.0-beta4",
+          "body": "v2.13.0-beta4 adds one change on top of v2.13.0-beta3 and replaces it: /health can report a node that has fallen behind its peers, and can answer with HTTP 503 when its status is critical ( #2586 ). Both are off by default, so a node that doesn't set the new options behaves as on v2.13.0-beta3 .\n- Head age check. With health.max-head-age set, /health turns critical when peers hold a newer block than the node's head and that head is older than the configured age. A stale head alone doesn't count: when the chain itself stops producing blocks no peer is ahead, and the node stays healthy. catching_up doesn't cover this case, because it only reflects the initial sync.\n- HTTP 503 on a critical status. The [health] thresholds only change the status in the response body, and the HTTP status stays 200. With health.critical-returns-503 set, a critical status answers HTTP 503, so a load balancer that only reads the HTTP status can take the node out of rotation.\n- New fields. node_info in the /health response gains latest_block_age_ms , highest_known_block and blocks_behind .\n This is a pre-release for testnet validation. Mainnet operators should wait for the stable v2.13.0 . There is no schema change and no resync.\n Salvador hardfork\n Unchanged from v2.13.0-beta .\n Network \n Fork block \n Estimated time \n Amoy \n 54483500 \n Thu 2026-12-03, ~14:00 UTC \n Mainnet \n 98803800 \n Thu 2026-12-10, ~14:00 UTC \n- Amoy nodes need to run v2.13.0-beta or later before the fork block. Nodes on an older version stop following the chain there.\n- Nodes that use the built-in amoy or mainnet chain need no config change. Nodes that start from a genesis file need the genesis-amoy.json or genesis-mainnet-v1.json attached to this release.\n See the v2.13.0-beta release notes for the hardfork details and the full list of changes since v2.11.2 , the v2.13.0-beta2 release notes for the witness pruning fix, and the v2.13.0-beta3 release notes for the sequencer consumer fixes.\n Operator notes\n- \n Two new settings, both off by default:\n [ health ]\n max_head_age = \" 0s \" # for example \"10s\"; 0 disables the check \n critical_returns_503 = false \n The matching flags are --health.max-head-age and --health.critical-returns-503 .\n- \n critical_returns_503 applies to every critical status, not only the head age check. A node that also sets min_peer_threshold or max_goroutine_threshold answers 503 when those are"
+        },
+        {
+          "tag": "v2.13.0-beta3",
+          "title": "v2.13.0-beta3",
+          "publishedAt": "2026-12-02T07:46:06Z",
+          "link": "https://github.com/0xPolygon/bor/releases/tag/v2.13.0-beta3",
+          "body": "v2.13.0-beta3 adds two fixes on top of v2.13.0-beta2 and replaces it. Both only affect nodes that run the sequencer consumer ( [sequencer] enabled on a non-mining node). Other nodes behave as on v2.13.0-beta2 .\n- Faster block import on consumer nodes ( #2584 ). A consumer executes each block's streamed transactions one at a time. On blocks with several storage-heavy transactions it fell behind the stream, so the sealed block arrived first and import finished the block from the consumer's partial execution: one transaction at a time, without the prefetching normal import does. Such blocks imported many times slower than on other nodes, long enough for the node to fall a few blocks behind and report itself as syncing. The consumer now warms state for streamed transactions in parallel as they arrive, and import prefetches the block when it takes over a partly executed one. Both warm-ups run on throwaway state; nothing they compute is kept or used for validation.\n- Preconfirmations apply on consumer nodes with pipelined import ( #2585 ). With [pipeline] enable-import-src on, the consumer opened the parent block's state through the pipelined import overlay. That overlay can't reproduce the state root, so the consumer's seal cross-check failed on every block and the node never applied preconfirmations. The node kept importing blocks normally. The consumer now opens the committed parent state, waiting for the parent's pending state root if needed, and that wait is cancelled when the stream closes.\n This is a pre-release for testnet validation. Mainnet operators should wait for the stable v2.13.0 . There is no schema change and no resync.\n Salvador hardfork\n Unchanged from v2.13.0-beta .\n Network \n Fork block \n Estimated time \n Amoy \n 54483500 \n Thu 2026-12-03, ~14:00 UTC \n Mainnet \n 98803800 \n Thu 2026-12-10, ~14:00 UTC \n- Amoy nodes need to run this release before the fork block. Nodes on a version older than v2.13.0-beta stop following the chain there.\n- Nodes that use the built-in amoy or mainnet chain need no config change. Nodes that start from a genesis file need the genesis-amoy.json or genesis-mainnet-v1.json attached to this release.\n See the v2.13.0-beta release notes for the hardfork details and the full list of changes since v2.11.2 , and the v2.13.0-beta2 release notes for the witness pruning fix.\n Operator notes\n- On consumer nodes every streamed tran"
+        },
+        {
+          "tag": "v2.13.0-beta2",
+          "title": "v2.13.0-beta2",
+          "publishedAt": "2026-11-30T22:17:28Z",
+          "link": "https://github.com/0xPolygon/bor/releases/tag/v2.13.0-beta2",
+          "body": "v2.13.0-beta2 adds one fix on top of v2.13.0-beta and replaces it: full nodes that produce witnesses delete them again once they leave the retention window ( #2578 ).\n On v2.12.0-beta and v2.13.0-beta the witness pruner deleted nothing on full nodes. Since milestones set the finalized block ( #2226 ), blocks move to the freezer at finality, and the pruner only looked for the blocks to prune in the key-value store. Every witness a node produced stayed on disk, so the witness store grew by one witness per imported block. Stateless nodes and nodes that don't produce witnesses are not affected.\n This is a pre-release for testnet validation. Mainnet operators should wait for the stable v2.13.0 . There is no schema change and no resync.\n Salvador hardfork\n Unchanged from v2.13.0-beta .\n Network \n Fork block \n Estimated time \n Amoy \n 54483500 \n Thu 2026-12-03, ~14:00 UTC \n Mainnet \n 98803800 \n Thu 2026-12-10, ~14:00 UTC \n- Amoy nodes need to run this release before the fork block. Nodes on a version older than v2.13.0-beta stop following the chain there.\n- Nodes that use the built-in amoy or mainnet chain need no config change. Nodes that start from a genesis file need the genesis-amoy.json or genesis-mainnet-v1.json attached to this release.\n See the v2.13.0-beta release notes for the hardfork details and the full list of changes since v2.11.2 .\n Operator notes\n- A node that ran v2.12.0-beta or v2.13.0-beta with witness production enabled logs witness pruner: rewinding cursor to leftover witnesses on its first start with this release and deletes the accumulated witnesses in one pass. Expect a burst of file deletions, then the disk space back.\n- That cleanup is best effort. If witness production was switched off for a while, or the node was downgraded and upgraded again, older witnesses can remain. With the default filesystem store they can be removed by deleting *.rlp files older than the retention window (6,400 blocks) under &lt;datadir&gt;/bor/chaindata/witnesses . With Bor running, delete files only and leave the directories in place.\n- No new settings.\n What's Changed\n- core/rawdb: prune witnesses of frozen blocks by @cffls in #2578 \n- ci: repin kurtosis-pos and pos-workflows, bump diffguard by @kamuikatsurgi in #2571 \n Full Changelog : v2.13.0-beta...v2.13.0-beta2"
+        },
+        {
+          "tag": "v2.13.0-beta",
+          "title": "v2.13.0-beta",
+          "publishedAt": "2026-11-30T18:38:44Z",
+          "link": "https://github.com/0xPolygon/bor/releases/tag/v2.13.0-beta",
+          "body": "v2.13.0-beta is a hardfork, performance, sync and transaction pool release on top of v2.11.2 . It's v2.12.0-beta with the Salvador hardfork scheduled.\n This is a pre-release for testnet validation. Mainnet operators should wait for the stable v2.13.0 . There is no schema change and no resync.\n Salvador hardfork\n Network \n Fork block \n Estimated time \n Amoy \n 54483500 \n Thu 2026-12-03, ~14:00 UTC \n Mainnet \n 98803800 \n Thu 2026-12-10, ~14:00 UTC \n Salvador ( #2546 , #2577 ) recovers native POL from the five blocked addresses described in the PIP proposal Recovery of funds held in blocked addresses following the Polymarket and Binance incidents . At the fork block a small Sweeper contract is installed at each address. From then on the address's key can no longer send transactions or sign EIP-7702 authorizations, and anyone can call sweep() to send the address's native balance to the recovery address built into the code. Only native POL is in scope.\n- Amoy nodes need to run this release before the fork block. Nodes on an older version stop following the chain there.\n- The fork ID changes at the fork block, so from that height upgraded nodes drop peers that have not upgraded.\n- Nodes that use the built-in amoy or mainnet chain need no config change. Nodes that start from a genesis file need the genesis-amoy.json or genesis-mainnet-v1.json attached to this release.\n Highlights\n- Execution performance : the receipt root is derived while the state root is hashed ( #2523 ), parallel trie commit allocates less ( #2522 ), and MULMOD caches the reciprocal of a repeated full-width modulus ( #2310 ). The new --precompile-cache flag (default off) also gives the serial import path and the block builder the per-block VM result caches, which the prefetcher and parallel workers already use ( #2431 ).\n- Transaction pool :\n- The filtered-addresses file is re-read and applied without a restart, every txpool.filter-reload (default 1m , 0 disables) ( #2525 ).\n- Pending nonces are kept across a pool reset ( #2519 ).\n- When a conditional transaction is dropped, the account's later transactions are re-queued ( #2414 ).\n- Rebroadcast retries are kept when peer queues refuse transactions, and downloader timeouts no longer escalate to peer jailing ( #2510 ).\n- Local-transaction tracking no longer reads state under its lock ( #2476 ).\n- Sync and witnesses :\n- Operational state-sync and w"
+        },
+        {
+          "tag": "v2.12.0-beta",
+          "title": "v2.12.0-beta",
+          "publishedAt": "2026-11-23T18:43:32Z",
+          "link": "https://github.com/0xPolygon/bor/releases/tag/v2.12.0-beta",
+          "body": "v2.12.0-beta is a performance, sync and transaction pool release on top of v2.11.2 . It's cut from develop .\n This is a pre-release for testnet validation. Mainnet operators should wait for the stable v2.12.0 . There is no hardfork, no required config change, no schema change and no resync. Fork IDs are unchanged, so nodes can be upgraded one at a time, in any order.\n The Salvador hardfork ( #2546 ) is on develop but is reverted on this release branch, so this release schedules no fork.\n Highlights\n- Execution performance : the receipt root is derived while the state root is hashed ( #2523 ), parallel trie commit allocates less ( #2522 ), and MULMOD caches the reciprocal of a repeated full-width modulus ( #2310 ). The new --precompile-cache flag (default off) also gives the serial import path and the block builder the per-block VM result caches, which the prefetcher and parallel workers already use ( #2431 ).\n- Transaction pool :\n- The filtered-addresses file is re-read and applied without a restart, every txpool.filter-reload (default 1m , 0 disables) ( #2525 ).\n- Pending nonces are kept across a pool reset ( #2519 ).\n- When a conditional transaction is dropped, the account's later transactions are re-queued ( #2414 ).\n- Rebroadcast retries are kept when peer queues refuse transactions, and downloader timeouts no longer escalate to peer jailing ( #2510 ).\n- Local-transaction tracking no longer reads state under its lock ( #2476 ).\n- Sync and witnesses :\n- Operational state-sync and witness fetch failures are retried without penalising the serving peer ( #2537 ).\n- Snap sync no longer panics when the result queue closes empty ( #2477 ).\n- Databases that stored empty receipts for blocks whose header commits to none can freeze again, instead of stalling the freezer ( #2474 ).\n- Finality : milestones now set the chain's finalized block, so the finalized and safe head metrics advance, and consumers of the standard finality API (live tracers, indexers) see Heimdall finality ( #2226 ).\n- Block production :\n- Block producers can hold a base fee floor with miner.baseFeeFloor . This is producer policy, not consensus ( #2541 ).\n- New producer stall and slow-announce metrics ( #2478 ).\n- Sequencer mode keeps the preconfirmed transaction order across a producer takeover ( #2480 , #2475 , #2504 ).\n- RPC and Heimdall :\n- eth_getBorBlockLogs works when toBlock is omitted ("
+        },
+        {
+          "tag": "v2.11.2",
+          "title": "v2.11.2",
+          "publishedAt": "2026-11-19T17:25:20Z",
+          "link": "https://github.com/0xPolygon/bor/releases/tag/v2.11.2",
+          "body": "v2.11.2 improves peer connection management and peer activity visibility. It also includes a sequence-store block production fix and dependency updates. This promotes the code tested in v2.11.2-beta3 to stable.\n Highlights\n- Silent peer cleanup: removes peers that remain silent when connection capacity is under pressure. Defaults are 75% occupancy, a 10-minute grace period, at most one removal per minute and a 5-minute reconnect cooldown. Static and trusted peers are protected. These settings are configurable under [p2p] .\n- Request-only peer cleanup: extends rotation to eligible inbound peers that only request data when inbound connections have been refused for lack of capacity. Recent useful contributions protect a peer for 30 minutes. This shares the silent-peer removal budget and cooldown.\n- Peer reputation visibility: exposes activity and scores through admin_peers , aggregate metrics and score-transition logs. Per-peer metrics are disabled by default. Abuse scores remain observational; connection cleanup uses the separate activity policy.\n- Fork compatibility: future Bor hardforks participate in the ETH fork ID while preserving compatibility for forks already known to released binaries.\n- Sequence-store producers: avoids rebuilding a producer's own block when the store has acknowledged an entry but its read path has not yet applied it.\n- Dependencies: Go 1.26.11 and klauspost/compress v1.20.2.\n Operator notes\n Peer cleanup is enabled by default. Keep required operator connections configured as static or trusted peers.\n To increase the grace period from the default 10 minutes to 20 minutes update the existing [p2p] section:\n [ p2p ]\n peer-idle-grace-period = \" 20m \" \n To disable peer cleanup instead:\n [ p2p ]\n peer-idle-eviction = false \n These changes are optional. Operators already running beta3 can upgrade to this stable release without changing their configuration.\n Included changes\n- Peer reputation observation: #2469 \n- Future Bor fork IDs: #2548 \n- Silent peer rotation: #2550 \n- Request-only rotation and recent contributor protection: #2553 \n- Sequence-store producer fix: #2554 \n- Go and compression dependency updates: #2538 and #2532 \n Full Changelog: v2.11.1...v2.11.2"
+        }
+      ]
+    },
+    "tron": {
+      "repo": "tronprotocol/java-tron",
+      "capturedAt": "2026-12-17T15:04:39.310Z",
+      "telemetry": {
+        "height": 88948357,
+        "timestamp": "2026-12-17T15:04:45.000Z",
+        "blockTimeSec": 3,
+        "rpc": "https://tron-rpc.publicnode.com/jsonrpc",
+        "hash": "0x00000000054d3e857fa8c4b77013b52e42789073608ef1800ff9d6eef499933e"
+      },
+      "releases": [
+        {
+          "tag": "GreatVoyage-v4.8.2.4",
+          "title": "GreatVoyage-v4.8.2.4(Empedocles)",
+          "publishedAt": "2026-10-22T09:22:23Z",
+          "link": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.2.4",
+          "body": "Notice\n Mandatory upgrade.\n Changes\n- \n Improve operations execution consistency and stability in rare cases. ( #7053 )\n- \n Optimize smart contract storage and metadata handling in edge cases. ( #7053 )\n Integrity Check\n All available JAR files in this release are signed via this GPG key.\n For more information about the GPG public key, please refer to: Integrity Check .\n From the download listings below you should see links to the downloadable jar files as well as sig signature files. To verify the authenticity of any jar file, grab the jar and sig files with the same prefix name and then execute the verification process: GPG signature verification .\n Asset Notes\n Platform Compatibility: Jar files listed without a specific platform suffix are the standard builds intended for x86_64 architecture, consistent with previous releases.\n Mind is the ruler of all things.\n ---Empedocles"
+        },
+        {
+          "tag": "GreatVoyage-v4.8.2.3",
+          "title": "GreatVoyage-v4.8.2.3(Anaxagoras)",
+          "publishedAt": "2026-09-30T09:17:33Z",
+          "link": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.2.3",
+          "body": "Notice\n Mandatory upgrade.\n Changes\n- \n Optimize smart contract storage access in edge cases. ( #7007 )\n- \n Optimize BN128 pairing performance in edge cases. ( #7007 )\n- \n Improve parsing of node-generated JSON responses. ( #7007 )\n Integrity Check\n All available JAR files in this release are signed via this GPG key.\n For more information about the GPG public key, please refer to: Integrity Check .\n From the download listings below you should see links to the downloadable jar files as well as sig signature files. To verify the authenticity of any jar file, grab the jar and sig files with the same prefix name and then execute the verification process: GPG signature verification .\n Asset Notes\n Platform Compatibility: Jar files listed without a specific platform suffix are the standard builds intended for x86_64 architecture, consistent with previous releases.\n Mind set all things in order.\n ---Anaxagoras"
+        },
+        {
+          "tag": "GreatVoyage-v4.8.2.2",
+          "title": "GreatVoyage-v4.8.2.2(Parmenides)",
+          "publishedAt": "2026-09-08T13:21:59Z",
+          "link": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.2.2",
+          "body": "Notice\n Mandatory upgrade.\n Changes\n- \n Refine contract deployment transaction validation to improve consistency and reliability. ( #6945 )\n- \n Optimize Stake 2.0 and SELFDESTRUCT instruction handling in edge cases to improve processing efficiency. ( #6920 )\n- \n Optimize jump table initialization and reuse to improve contract execution efficiency. ( #6943 )\n Integrity Check\n All available JAR files in this release are signed via this GPG key.\n For more information about the GPG public key, please refer to: Integrity Check .\n From the download listings below you should see links to the downloadable jar files as well as sig signature files. To verify the authenticity of any jar file, grab the jar and sig files with the same prefix name and then execute the verification process: GPG signature verification .\n Asset Notes\n Platform Compatibility: Jar files listed without a specific platform suffix are the standard builds intended for x86_64 architecture, consistent with previous releases.\n To be and to have meaning are the same.\n ---Parmenides"
+        },
+        {
+          "tag": "GreatVoyage-v4.8.2.1",
+          "title": "GreatVoyage-v4.8.2.1(Heraclitus)",
+          "publishedAt": "2026-08-05T06:27:38Z",
+          "link": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.2.1",
+          "body": "Release Notes\n Notice\n Non-mandatory upgrade. \n Changes\n API\n- Improve HTTP API performance.\n Dependencies\n- Bump libp2p from 2.2.8 to 2.2.9\n- Bump grpc-java from 1.81.0 to 1.83.0\n Integrity Check \n All available JAR files in this release are signed via this GPG key.\nFor more information about the GPG public key, please refer to: Integrity Check .\nFrom the download listings below you should see links to the downloadable jar files as well as sig signature files. To verify the authenticity of any jar file, grab the jar and sig files with the same prefix name and then execute the verification process: GPG signature verification .\n Asset Notes \n Platform Compatibility: Jar files listed without a specific platform suffix are the standard builds intended for x86_64 architecture, consistent with previous releases.\n The hidden harmony is better than the obvious.\n ---Heraclitus"
+        },
+        {
+          "tag": "GreatVoyage-v4.8.2",
+          "title": "GreatVoyage-v4.8.2(Pyrrho)",
+          "publishedAt": "2026-07-15T12:05:32Z",
+          "link": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.2",
+          "body": "Release Notes\n Notice\n Mandatory upgrade. \n New Features\n Adapt to Ethereum Osaka/Pectra Upgrades\n- TIP-7939 : Add the opcode: Count Leading Zeros (CLZ). ( #6656 )\n- TIP-7823 : Set upper bounds on MODEXP inputs. ( #6611 )\n- TIP-7883 : Adjust the gas cost of MODEXP. ( #6654 )\n- TIP-7951 : Add precompile support for the secp256r1/P-256 curve. ( #6720 )\n- TIP-2935 : Serve historical block hashes from state. ( #6686 )\n Core\n- TIP-833 : Enhance resource-window calculations. ( #6721 )\n- Migrate the JSON stack from Fastjson to Jackson. ( #6701 , #6844 , #6845 , #6863 )\n- Improve node configuration loading and parameter binding. ( #6615 , #6735 , #6755 , #6757 , #6759 , #6762 , #6790 , #6794 , #6806 , #6834 )\n TVM\n- Improve opcode energy-cost calculations by using BigInteger . ( #6613 )\n- TIP-854 : Standardize calldata encoding for signature-verification precompiles. ( #6715 )\n- TIP-871 : Standardize the MODEXP output length when the modulus is zero. ( #6780 )\n- Add the vm.constantCallTimeoutMs for TVM constant calls timeouts. ( #6719 )\n Net\n- Support hostnames in the seed , active , passive , fastForward , and backup peer settings. ( #6727 )\n- Improve node connectivity, block synchronization, and P2P message handling. ( #6704 , #6731 , #6712 , #6851 , #6717 , #6782 )\n API\n- Support non-blocking API rate limiting. ( #6733 , #6761 )\n- Expand HTTP GET and JSON-RPC API capabilities to improve EVM compatibility. ( #6722 , #6709 , #6671 , #6699 )\n- Improve API request validation and resource controls. ( #6693 , #6732 , #6658 , #6843 , #6728 , #6842 , #6828 , #6668 , #6711 , #6820 )\n- Remove google.api.http annotations from the proto definitions. ( #6726 , #6874 )\n Changes\n Event Service\n- Require Event Plugin v3.0.0 or later. Kafka and MongoDB plugin users must upgrade the plugin before upgrading java-tron. See the Event Plugin v3.0.0 release . ( #6760 )\n- Improve event delivery during chain reorgs. ( #6718 , #6833 , #6819 )\n Database\n- Remove RocksDB backup support and the related storage.backup configuration. ( #6724 )\n Configuration\n- Improve command-line and node configuration management, and remove legacy net.type and actuator.whitelist settings. ( #6569 , #6565 , #6580 , #6723 )\n Metrics\n- Add the tron:block_transaction_count and tron:sr_set_change Prometheus metrics. ( #6624 , #6730 )\n- Remove InfluxDB reporting from the legacy metrics registry. Operators should u"
+        },
+        {
+          "tag": "GreatVoyage-v4.8.1.1",
+          "title": "GreatVoyage-v4.8.1.1(Hypatia)",
+          "publishedAt": "2026-06-02T14:18:02Z",
+          "link": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.1.1",
+          "body": "Notice\n Mandatory upgrade\n New Features\n TVM\n- Optimize the execution logic of the CREATE2 operation in edge cases.\n- Optimize the execution logic of the ModExp precompiled contract in edge cases.\n Integrity Check\n All available JAR files in this release are signed via this GPG key.\n For more information about the GPG public key, please refer to: Integrity Check .\n From the download listings below you should see links to the downloadable jar files as well as sig signature files. To verify the authenticity of any jar file, grab the jar and sig files with the same prefix name and then execute the verification process: GPG signature verification \n Reserve your right to think.\n ---Hypatia"
+        },
+        {
+          "tag": "GreatVoyage-v4.8.1",
+          "title": "GreatVoyage-v4.8.1(Democritus)",
+          "publishedAt": "2026-02-04T07:47:05Z",
+          "link": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.1",
+          "body": "Notice\n Mandatory upgrade\n New Features\n Core\n- Expand ARM Architecture Compatibility with JDK 17 ( #6327 , #6421 , #6440 , #6455 , #6457 , #6472 )\n TVM\n- TIP-6780 : modify the behavior of SELFDESTRUCT in the same transaction ( #6383 , #6448 )\n Net\n- \n Fix gt lastNum and gt highNoFork error reported when synchronizing blocks ( #6381 )\n- \n Fix the light node incorrectly reporting a FORKED disconnection ( #6375 )\n- \n Clarify ambiguous reason code in disconnection message ( #6394 )\n- \n Implement P2P message rate limit ( #6393 )\n- \n Optimize fetch inventory message processing logic ( #5895 )\n- \n Solve the problem of concurrent access to fields of PeerConnection ( #6360 )\n Change\n Configuration &amp; dependencies\n- \n Optimize the configuration switch used for zkSNARK and shielded transaction ( #6371 , #6427 )\n- \n Upgrade gradle to publishing publish on jitpack ( #6367 )\n- \n Don’t generate witness address when the local witness is null ( #6368 , #6452 )\n- \n Fix the bug that private node fails to start without Blackhole configured in config.conf ( #6356 )\n- \n Enrich FullNode command line options, add --solidity and -keystore-factory to replace SolidityNode.jar and KeystoreFactory.jar ( #6397 , #6450 , #6446 )\n- \n Sync config.conf with tron-deployment ( #6332 )\n- \n Create a full configuration file, any item not in this file is invalid ( #6430 )\n- \n Update dependencies ( #6400 , #6429 , #6431 )\n Event Service\n- \n Optimize event service to obtain transaction information and transaction info ( #6443 , #6453 )\n- \n Remove JSON-RPC switch in bloom writes ( #6372 )\n- \n Optimize event service thread close logic ( #6463 )\n Test Case\n- \n Release resource of test cases gracefully ( #6437 , #6486 , #6483 )\n- \n Remove all Junit dir and add timeout for gRPC calls in testcase ( #6441 )\n- \n Prevent tests hang by ensuring proper auto-stop ( #6469 )\n- \n Fix checkStyle of test cases ( #6392 )\n Document\n- \n Update readme for FullNode startup JVM parameters ( #6478 )\n- \n Fix README badge display errors ( #6340 )\n- \n Update readme for telegram groups and doc link ( #6364 )\n Other\n- \n TIP-767 : Transitioning Voting Window configuration to Chain Governance ( #6399 )\n- \n Wrap parameter check exceptions with TronError ( #6454 )\n- \n Fix protocol buffer file syntax compatibility issue ( #6426 )\n API\n- \n Implement eth_getBlockReceipts method ( #6379 , #6433 )\n- \n Add a new API to query the real"
+        },
+        {
+          "tag": "GreatVoyage-v4.8.0.1",
+          "title": "GreatVoyage-v4.8.0.1(Seneca)",
+          "publishedAt": "2026-01-12T18:19:00Z",
+          "link": "https://github.com/tronprotocol/java-tron/releases/tag/GreatVoyage-v4.8.0.1",
+          "body": "Notice\n Mandatory upgrade\n New Features\n Change\n- Upgrade core dependencies.\n- Optimize TRC10 transaction logic and streamline the codebase for improved efficiency.\n Integrity Check\n All available JAR files in this release are signed via this GPG key.\n For more information about the GPG public key, please refer to: Integrity Check .\n From the download listings below you should see links to the downloadable jar files as well as sig signature files. To verify the authenticity of any jar file, grab the jar and sig files with the same prefix name and then execute the verification process: GPG signature verification \n There is no easy way from the earth to the stars.\n ---Seneca"
+        }
+      ]
+    },
+    "bsc": {
+      "repo": "bnb-chain/bsc",
+      "capturedAt": "2026-12-17T15:04:39.310Z",
+      "telemetry": {
+        "height": 139894094,
+        "timestamp": "2026-12-17T15:04:51.000Z",
+        "blockTimeSec": 0.45,
+        "rpc": "https://bsc-rpc.publicnode.com",
+        "hash": "0xdd9f34432b800cea752fa0520ba5dcd1070f5168f3a62d4aec14f336c1ad96dc"
+      },
+      "releases": [
+        {
+          "tag": "v1.8.3",
+          "title": "v1.8.3",
+          "publishedAt": "2026-12-17T12:29:58Z",
+          "link": "https://github.com/bnb-chain/bsc/releases/tag/v1.8.3",
+          "body": "MetaInfo\n Mandatory Update Required: Yes, for all BSC Chapel testnet nodes (chain ID 97). \n Target Audience: All BSC Chapel testnet node operators, including validators, full node operators and archive node operators, as well as MEV builders and sentry operators.\n Schedule(Timeline): BSC Chapel testnet — 2026-12-21 06:30:00 UTC , Unix timestamp 1797834600 . Mainnet activation is not scheduled in this release.\n Key Changes:\n- BEP-736: Post-Quantum Signature Verification Precompiles introduces native verification of ML-DSA-65 and SLH-DSA-SHA2-128s signatures at the Hooke hard fork.\n- MEV Builder Key Registry changes how validators authorize builders. This change takes effect on upgrade, independently of the hard fork.\n Procedure: Replace the BSC Geth binary with v1.8.3 and restart the node before Hooke activates . Nodes with MEV disabled require no additional MEV configuration.\n Before restarting a Geth node with MEV enabled , configure one of the following admission modes. Without either, the node will fail to start. Existing Builders entries or SentryURL alone are insufficient.\n- Local admission — Set ContractAddress under [Eth.Miner.Mev.BuilderRegistry] to the registry proxy address for your network. Obtain the address from the registry administrator. After restarting, confirm that the first sync succeeds. The node rejects all builder bids until it loads the allowlist.\n- Delegated admission — Set DelegateAdmissionToSentry = true under [Eth.Miner.Mev] only if a trusted sentry enforces the builder allowlist. Restrict access to the node's MEV JSON-RPC and gRPC endpoints to trusted sentries.\n MEV builders should register all active bid-signing addresses with the registry administrator before validators switch to registry-based admission. Verify each address with isBuilder(address) on the registry proxy. See the Builder Key Registry Usage Guide .\n MEV sentry operators should follow the MEV Sentry release notes for sentry-specific configuration.\n Companion Client: Reth-BSC v1.0.1 (target version for Chapel). See Reth-BSC #687 .\n Changelog\n Hooke Hard Fork — BEP-736\n PR #3927 adds two precompiles that let smart contracts verify post-quantum signatures at a fixed gas cost. For example, ERC-4337 smart accounts can use them to verify UserOperation signatures.\n Signature algorithm \n Precompile address \n Gas per verification \n ML-DSA-65 \n 0x71 \n 9,000 \n SLH-DSA-SHA2-12"
+        },
+        {
+          "tag": "v1.8.2-hotfix",
+          "title": "v1.8.2-hotfix",
+          "publishedAt": "2026-12-04T02:20:24Z",
+          "link": "https://github.com/bnb-chain/bsc/releases/tag/v1.8.2-hotfix",
+          "body": "MetaInfo\n Update Recommendation: Recommended, especially for public P2P nodes.\n Target Audience: BSC public P2P node operators.\n Procedure: replace the binary and restart.\n Changelog\n- Fix a BlobPool deadlock that can block transaction processing and stall block synchronization. Transaction events are now sent after releasing the pool lock. #3915 \n- Improve history-sync source selection by randomizing eligible peers instead of always selecting the peer with the highest advertised TD. #3842 \n- Remove a deprecated field from the chain-status script. #3914 \n Assets\n Assets \n SHA-256 Checksum \n mainnet.zip \n 522cb9902437df2368008b28bebb6b5c35ec026bf2ec41af40117ff507f53fa7 \n testnet.zip \n 0d9de8b7f1bafc36711eed80e97bf33f906fadc2ceb5457361645941d7ad19f7 \n geth_linux \n a718cb4adadd66bb313b0ad7092dfcff4ede5d2c252c6c7a2e66fac4c200ce6f \n geth_macos \n 336c7bf36eaa0f8034c5544c95c9acfee083edf81f832c91fb5698e0b537a4c6 \n geth_windows.exe \n 49d84594eb36e8ac04bf7b9cbcdd74c7f294ae9b7264ffcb1287d75560934f61 \n geth-linux-arm64 \n 41a39755f6f0b3980914cd847de6222acd7acaebdd6a646b6be52c3c93f91c81"
+        },
+        {
+          "tag": "pre-v1.8.2-hotfix-build2",
+          "title": "pre-v1.8.2-hotfix-build2",
+          "publishedAt": "2026-12-03T02:20:16Z",
+          "link": "https://github.com/bnb-chain/bsc/releases/tag/pre-v1.8.2-hotfix-build2",
+          "body": "version: mark v1.8.2 hotfix"
+        },
+        {
+          "tag": "pre-v1.8.2-hotfix",
+          "title": "pre-v1.8.2-hotfix",
+          "publishedAt": "2026-12-03T02:11:32Z",
+          "link": "https://github.com/bnb-chain/bsc/releases/tag/pre-v1.8.2-hotfix",
+          "body": "core/txpool/blobpool: emit tx events after unlocking ( #3915 )"
+        },
+        {
+          "tag": "pre-v1.8.3-pre-alpha-build2",
+          "title": "pre-v1.8.3-pre-alpha-build2",
+          "publishedAt": "2026-12-01T03:15:45Z",
+          "link": "https://github.com/bnb-chain/bsc/releases/tag/pre-v1.8.3-pre-alpha-build2",
+          "body": "build: use source commit in grey binaries"
+        },
+        {
+          "tag": "pre-v1.8.3-pre-alpha-build",
+          "title": "pre-v1.8.3-pre-alpha-build",
+          "publishedAt": "2026-12-01T03:13:27Z",
+          "link": "https://github.com/bnb-chain/bsc/releases/tag/pre-v1.8.3-pre-alpha-build",
+          "body": "build: prepare Amsterdam grey binaries"
+        },
+        {
+          "tag": "pre-v1.8.3-pre-alpha",
+          "title": "pre-v1.8.3-pre-alpha",
+          "publishedAt": "2026-12-01T02:53:16Z",
+          "link": "https://github.com/bnb-chain/bsc/releases/tag/pre-v1.8.3-pre-alpha",
+          "body": "merge develop for Amsterdam grey testing"
+        },
+        {
+          "tag": "pre-test-release-work-2",
+          "title": "pre-test-release-work-2",
+          "publishedAt": "2026-11-20T03:41:43Z",
+          "link": "https://github.com/bnb-chain/bsc/releases/tag/pre-test-release-work-2",
+          "body": "build: verify release inputs and artifacts"
+        }
+      ]
+    },
+    "eth": {
+      "repo": "ethereum/go-ethereum",
+      "capturedAt": "2026-12-17T15:04:39.310Z",
+      "telemetry": {
+        "height": 26650844,
+        "timestamp": "2026-12-17T15:05:23.000Z",
+        "blockTimeSec": 12.01,
+        "rpc": "https://ethereum-rpc.publicnode.com",
+        "hash": "0x80b3a013600c622ce1f2e5df9edcc97f2f85e7904d752086cdd76ec04ed30fe8"
+      },
+      "releases": [
+        {
+          "tag": "v1.17.11",
+          "title": "Small Power Core (v1.17.11)",
+          "publishedAt": "2026-12-03T04:16:02Z",
+          "link": "https://github.com/ethereum/go-ethereum/releases/tag/v1.17.11",
+          "body": "This is a maintenance release with a number of performance improvements and have Amsterdam scheduled on Hoodi.\nHoodi node operators should upgrade before December 15, 2026 at 19:12:24 UTC (timestamp 1797361944 , epoch 143616).\n Fork Implementation\n- Add EIP-8297 partitioned binary trees for chains configured to use them from genesis, including support in evm t8n . ( #35955 , #35960 )\n- Remove the experimental unified binary trie and EIP-4762. ( #36091 , #36138 )\n- Allow custom chains to schedule the EIP-170 contract code size limit by block or timestamp. ( #35675 )\n- Apply the EIP-7702 sender-code exemption starting at Prague. ( #36178 )\n- Apply Amsterdam SSTORE state-gas refills after the execution-gas charge succeeds. ( #36089 )\n Core &amp; State\n- Stop canceled eth_getLogs searches promptly and reduce lock contention with the log indexer. ( #35983 )\n- Reject invalid log index snapshot ranges. ( #35702 )\n- Compute the state root in parallel with other block commitments. ( #36040 )\n- Speed up block-level access list validation. ( #36152 )\n- Speed up path-based state updates and lookups with Bloom-filtered buffers and indexes. ( #35951 , #35973 )\n- Reduce shutdown time by buffering state journal writes. ( #36042 )\n- Discard stale state journals after rollback. ( #36041 )\n- Fix state snapshot generation when reopening a database iterator. ( #35600 )\n- Regenerate side-chain state along the block’s own ancestry. ( #36053 )\n- Apply DAO fork balance transfers consistently during replay and tracing, and honor cancellation during transaction replay. ( #36036 )\n- Populate effectiveGasPrice when creating receipts. ( #36083 )\n- Fix the block hash on logs returned by eth_getBlockReceipts(\"pending\") . ( #36039 )\n- Correct block processing metrics and report separate timings for execution, validation, and commit. ( #35918 )\n Transaction Pool\n- Preserve pending nonces across reorgs so queued transactions can be promoted. ( #35654 )\n- Prevent blob pool deadlocks when delivering transaction events. ( #36112 )\n- Complete reconstructible blob transactions to the full cell set for serving peers and engine_getBlobsV4 . ( #35531 )\n Sync &amp; Networking\n- Restore blob-major encoding for eth/72 cell responses. ( #36047 )\n- Drop stale blob transaction announcements when no announcing peer remains. ( #36140 )\n- Apply fork-aware gas bounds to every block in an incomplete receipt res"
+        },
+        {
+          "tag": "v1.17.10",
+          "title": "Soil Reducer (v1.17.10)",
+          "publishedAt": "2026-10-23T12:07:39Z",
+          "link": "https://github.com/ethereum/go-ethereum/releases/tag/v1.17.10",
+          "body": "This is a quick release that postpones the Amsterdam fork on the Hoodi testnet, previously scheduled for Oct 26, 2026, 17:42:48 UTC. Hoodi node operators running v1.17.9 must upgrade before then. A new date will be set in a future release; other networks are unaffected.\n Snap sync now switches to snap/2 automatically once Amsterdam is active. Use --snap.v2=false or --snap.v2=true to force a protocol.\n Changes\n- Cancel the Amsterdam activation on Hoodi ( #36001 )\n- Use snap/2 automatically once Amsterdam is active ( #35989 )\n- Optimize DUP/SWAP dispatch in the interpreter ( #35959 )\n For a full rundown of the changes please consult the Geth 1.17.10 release milestone.\n As with all our previous releases, you can find the:\n- Pre-built binaries for all platforms on our downloads page \n- Docker images published under ethereum/client-go (use \"stable\" tag)\n- Ubuntu packages in our Launchpad PPA repository \n- macOS packages in our Homebrew Tap repository"
+        },
+        {
+          "tag": "v1.17.9",
+          "title": "Universal Semiconductor (v1.17.9)",
+          "publishedAt": "2026-10-21T15:08:46Z",
+          "link": "https://github.com/ethereum/go-ethereum/releases/tag/v1.17.9",
+          "body": "This release enables the Amsterdam fork 🦩 on the Hoodi testnet at block timestamp 1793036568 (Mon, 26 Oct 2026 17:42:48 UTC) .\n It also contains changes to the EVM to improve the performance significantly.\n This release is recommended for all users running their nodes on the Hoodi testnet.\n Geth\n- Blsync now supports the Gloas beacon chain fork and had some bug fixes ( #35956 , #35385 , #35957 )\n- When running an archive node, you can now configure the transaction index history using --history.transactions flag. ( #35907 )\n Core\n- Amsterdam fork is set to activate at block timestamp 1793036568. ( #35974 )\n- EVM interpreter opcode dispatching became 16% faster due to a new inlined switch implementation. ( #35638 )\n- Several fixes for database corruption on power failure ( #35939 , #35936 )\n- Bug fix in trie database related to concurrent state reading ( #35978 )\n- RPC call concurrent with block processing could result in BAL corruption. ( #35905 )\n- State history committing is moved to the background, making newPayload 2% faster. ( #35949 )\n- Key-value database settings changed for improved write performance ( #35691 )\n- Fixed log index under history pruning beyond the checkpoint ( #35875 )\n Networking\n- Fixed snap/2 restart issue by checking for pivot block reorg in the header chain ( #35930 , #35982 )\n- Added metrics to discovery listeners ( #35673 )\n- Fixed mempool corruption with tip below base fee ( #35988 )\n RPC\n- eth_simulateV1 spec compliance fixes ( #35841 , #35842 , #35953 )\n- eth_call and similar methods will reject fields which are not aligned with forks\n- eth_fillTransaction always chooses AccessList transaction when accessList is provided by user. ( #35969 )\n- eth_newFilter now accepts earliest in toBlock . ( #35933 )\n- eth_sendTransaction rejects invalid yParity value in 7702 transactions. ( #35761 )\n- In debug_traceTransaction , debug_traceCall , omit storage on halted SLOAD/SSTORE steps. ( #35961 )\n- Pending block access was fixed on the Amsterdam fork transition block. ( #35968 )\n- Historical RPC calls will reject transaction features which have not yet activated. ( #35914 , #35928 )\n For a full rundown of the changes please consult the Geth 1.17.9 release milestone.\n As with all our previous releases, you can find the:\n- Pre-built binaries for all platforms on our downloads page .\n- Docker images published under ethereum/client-go (use \"st"
+        },
+        {
+          "tag": "v1.17.8",
+          "title": "Protein Sludge Pack (v1.17.8)",
+          "publishedAt": "2026-10-08T16:35:36Z",
+          "link": "https://github.com/ethereum/go-ethereum/releases/tag/v1.17.8",
+          "body": "This is a security-focused release, fixing several DoS risk issues ❤️‍🩹 . Note most of the the fixes related to bugs which only become possible after the activation of the Amsterdam fork. There are also some general correctness improvements.\n This release is recommended for all users.\n All Changes\n Security\n- In the eth and snap p2p protocol handler, DoS resistance has been improved for multiple packet handlers ( #35862 , #35883 , #35859 , #35857 , #35904 , #35856 )\n- JUMPDEST analysis caching has been hardened for attack cases after Amsterdam fork ( #35881 )\n- The IP address predictor now requires IP verification before accepting statements ( #35861 )\n- A post-Amsterdam DoS vector related to BAL accounts is resolved ( #35865 )\n- A rogue STUN server could crash the node with an invalid response ( #35863 )\n RPC\n- eth_createAccessList now works when the sender account has no balance ( #35397 )\n- eth_simulateV1 has been fixed to correctly report ETH transfer logs post-Amsterdam ( #35617 )\n- eth_simulateV1 virtual blocks are now aligned with the Amsterdam spec ( #35668 )\n- eth_capabilities reports the availability of receipts bounded by the transaction hash index ( #35878 )\n- For eth_call and related operations, the transaction gas limit is no longer applied (after Amsterdam fork) ( #35845 )\n- A post-Amsterdam crash in journaled live tracers core/tracing: handle creator nonce change without an open frame ( #35896 )\n- An edge case in processing beacon chain head updates after unclean shutdown is resolved ( #35804 )\n- abigen will now use sequential nonces when deploying library dependencies of a contract ( #35888 )\n Core Library\n- The hard-coded Hoodi testnet beacon chain genesis time was incorrect ( #35876 )\n- blsync could get stuck if the server was unresponsive or overloaded ( #35872 )\n P2P\n- A correctness issue in the EIP-8070 Sparse Blobpool (Amsterdam fork) implementation is fixed ( #35860 )\n- The dial scheduler now handles IPv4 &lt;&gt; IPv6 transitions for DNS-resolved static nodes ( #35880 )\n Build\n- The PPA now publishes for Ubuntu 26.04 \"Resolute Raccoon\" ( #35854 )\n For a full rundown of the changes please consult the Geth 1.17.8 release milestone.\n As with all our previous releases, you can find the:\n- Pre-built binaries for all platforms on our downloads page .\n- Docker images published under ethereum/client-go (use \"stable\" tag).\n- Ubuntu packages "
+        },
+        {
+          "tag": "v1.17.7",
+          "title": "Intact Neuro-Coil (v1.17.7)",
+          "publishedAt": "2026-09-30T11:48:08Z",
+          "link": "https://github.com/ethereum/go-ethereum/releases/tag/v1.17.7",
+          "body": "This is a quick release, cut mainly because publishing v1.17.6 to the Ubuntu PPA failed. It also carries a few fixes merged since then. Both v1.17.6 and v1.17.7 are ready for the Amsterdam fork on Sepolia (Oct 6, 2026), so Sepolia validators can run either version.\n Users can now also choose their own history pruning point with --history.chain &lt;block number&gt;:&lt;block hash&gt; . It works both for pruning an existing node with geth prune-history and for snap sync, which then skips downloading the chain history before that block.\n Changes\n- Add postosaka and custom &lt;block number&gt;:&lt;block hash&gt; history pruning points ( #35792 )\n- Account for both the execution and state gas (EIP-8037) when selecting transactions in the miner ( #35773 )\n- Fix a memory leak by waiting for the block prefetcher when stopping the chain ( #35821 )\n- Release the pathdb clean caches when the database is disabled ( #35789 )\n- Encode and hash the block-level access list once, in a dedicated pipeline ( #35772 )\n- Keep the snap sync v2 pivot moving by applying block-level access lists after the state sync ( #35749 )\n- Only fetch block-level access lists close to the chain head ( #35780 )\n- Skip peers whose announced block range doesn't cover the request ( #35723 )\n- Restore the txpool empty-state fallback during snap sync, fixing the regression introduced in v1.17.3 ( #35582 )\n- Allow restarting an interrupted snap sync when a history cutoff is configured ( #35837 , #35844 )\n- Update execution-spec-tests fixtures to v21 ( #35835 )\n- Add five new multi-cloud bootnodes operated by NodeOps alongside the existing bootnodes ( #35682 )\n For a full rundown of the changes please consult the Geth 1.17.7 release milestone.\n As with all our previous releases, you can find the:\n- Pre-built binaries for all platforms on our downloads page \n- Docker images published under ethereum/client-go (use \"stable\" tag)\n- Ubuntu packages in our Launchpad PPA repository \n- macOS packages in our Homebrew Tap repository"
+        },
+        {
+          "tag": "v1.17.6",
+          "title": "Inorganic Lubricant (v1.17.6)",
+          "publishedAt": "2026-09-23T02:21:47Z",
+          "link": "https://github.com/ethereum/go-ethereum/releases/tag/v1.17.6",
+          "body": "This is a maintenance release with a number of performance improvements to block processing and initial sync, and is recommended for all users.\n A few things worth highlighting:\n- The Amsterdam hardfork is scheduled on the Sepolia testnet at timestamp 1791294816 (Oct 6, 2026, 13:53:36 UTC). Sepolia node operators must upgrade before that time.\n- The Holesky testnet has been removed, as the network reached end-of-life.\n- Go 1.24 is no longer supported. Release binaries and Docker images are now built with Go 1.27.\n Fork Implementation\n- Schedule the Amsterdam fork on Sepolia ( #35734 )\n- Remove the EIP-7610 implementation ( #35581 )\n- Update EIP-2780 and EIP-8038 gas parameters ( #35454 , #35497 )\n- Update EIP-7997 deterministic factory contract ( #35458 )\n- Update EIP-8037, repaying the outstanding gas debt first after absorbing a child frame ( #35633 )\n- Implement parallel block execution driven by the block-level access list ( #35264 , #35441 , #35443 , #35459 , #35461 , #35465 , #35575 , #35693 )\n- Rename \"regular gas\" to \"execution gas\" to match EIP-8037 ( #35457 , #35486 )\n Core\n- Remove the Holesky testnet ( #35591 )\n- Optimize JSON decoding of large requests such as engine_newPayload ( #35518 )\n- Process the receipts for bloom construction and root calculation alongside execution ( #35738 )\n- Introduce a precompile result cache shared between prefetcher, block processing and miner ( #35388 , #35473 , #35526 , #35578 , #35753 )\n- Parallelize chain data and state writes in the post-execution commit ( #35595 )\n- Do not seal a block if a database error occurred ( #35427 )\n- Fix a panic in the log indexer when a reorg shortens the chain onto the rendered block ( #35619 )\n- Honor ExecuteConfig.EnableTracer for the EVM-level tracing hooks ( #35512 )\n- Add a metered LRU cache variant ( #33719 )\n- Retain block-level access lists alongside bad blocks ( #35423 )\n- Unset the block-level access list at the end of each transaction ( #35498 )\n- Fix the blob cache initialization ( #35509 )\n- Fix head truncation below a diverged tail group ( #35551 )\n- Improve the blob fetcher with a few defensive operations ( #35572 )\n- Fix deadlock when re-requesting partial receipts in eth/70 ( #35537 )\n- Reject empty partial receipt responses in eth/70 ( #35593 )\n- Cap the total size of blocked blob transactions in the sparse blobpool ( #35367 )\n- Fix the Cells / GetCells RLP enco"
+        },
+        {
+          "tag": "v1.17.5",
+          "title": "Grav-Torque Pad (v1.17.5)",
+          "publishedAt": "2026-07-27T08:17:40Z",
+          "link": "https://github.com/ethereum/go-ethereum/releases/tag/v1.17.5",
+          "body": "This is a maintenance release with accumulated bug fixes and improvements, and is recommended for all users. It continues the implementation work for the upcoming Amsterdam hardfork.\n A few things worth highlighting:\n- The default GOGC has changed from 20 to 50, trading a higher memory peak for less GC overhead. Set --gogc=20 to keep the old behavior.\n- Pebble v2 is now supported as a key-value store backend. Pebble v2 is used when Geth is bootstrapped from scratch, and falls back to Pebble v1 for a pre-existing database. Run geth db pebble-upgrade to explicitly upgrade a legacy Pebble v1 database to v2.\n Fork Implementation\n- Several Amsterdam EIPs have been implemented or updated:\n- EIP-2780: Resource-based intrinsic transaction gas ( #35212 , #35318 )\n- EIP-8037: State creation gas cost increase ( #35173 , #35318 , #35301 , #35342 , #35279 )\n- EIP-8038: State-access gas cost update ( #35216 )\n- EIP-8246: Remove SELFDESTRUCT burn ( #35219 )\n- EIP-8282: Builder execution requests ( #35175 , #35341 )\n- EIP-7997: Deterministic factory contract ( #35223 , #35285 )\n- EIP-7954: Increase maximum contract size ( #35217 )\n- EIP-7928: Block-level access lists ( #35260 , #35281 , #35261 , #35348 , #35279 )\n- Improve Amsterdam fork test coverage ( #35364 )\n- Introduce the --override.amsterdam flag ( #35213 )\n- Remove named hardforks from the BPO schedule ( #35029 )\n- Introduce the Bogota fork in the chain configuration ( #34057 )\n Core\n- Introduce a sparse blobpool to reduce blob transaction pool memory usage ( #34047 )\n- Migrate legacy blobpool limbo entries to the new cell-based sidecar format on startup ( #35209 )\n- Drop support for v0 blob sidecars in blobpool ( #35191 )\n- Inline gas deduction to fix a performance regression ( #35203 )\n- Fix eth/71 block-access-list empty marker decoding which wrongly disconnected peers ( #35286 )\n- Disable snap sync mode once the pivot block is committed ( #35402 , #35405 )\n- Speed up debug_setHead and reject unrecoverable targets ( #35252 )\n- Fix snap sync failing to backfill blocks with missing canonical-hash mappings ( #35190 )\n- Reuse the chain's JUMPDEST cache in payload building ( #35378 )\n- Support Pebble v2 as the database backend ( #34009 )\n- Support .ere files in the era store ( #34978 )\n- Introduce the trie.UpdateBatch API ( #32448 )\n- Fix freezer truncation error on newly-added empty tables after unclean shutdown ( #3"
+        },
+        {
+          "tag": "v1.17.4",
+          "title": "Flexible Polymer Casing (v1.17.4)",
+          "publishedAt": "2026-06-22T07:47:09Z",
+          "link": "https://github.com/ethereum/go-ethereum/releases/tag/v1.17.4",
+          "body": "This is a maintenance release with accumulated bug fixes and improvements, and is recommended for all users. It also continues the implementation work for the upcoming Amsterdam hardfork.\n One thing worth highlighting:\n- Clef has been removed. The standalone clef signer has moved to https://github.com/ethereum/clef ( #35097 ).\n Fork Implementation (Amsterdam)\n- EIP-7928: Block-Level Access Lists: the block access list is now constructed and verified during block execution, with the serving side of the eth/71 BAL messages implemented ( #34652 , #34803 , #34879 , #34957 , #34967 , #34972 , #34977 , #35110 )\n- EIP-8189: snap/2, a new state-sync protocol based on block-level access lists, has been added ( #34626 , #34807 , #35098 , #35155 , #35158 , #35163 , #35178 , #35180 , #35181 )\n- EIP-8037: state-creation gas cost increase, has been implemented ( #33601 )\n- The tracing system provides a new OnGasChangeV2 hook for multi-dimensional gas ( #34946 )\n- engine_newPayloadWithWitnessV5 has been added and the witness format now uses the canonical spec field ordering ( #35009 )\n- The evm t8n tooling has been updated for Amsterdam, adding BAL and slot-number support and binary-trie leaf export ( #34843 , #35025 )\n- For EIP-7843, the slot number is now set for the pending block post-Amsterdam ( #34792 , #35036 )\n Geth\n- Caches are now sized against the cgroup memory cap (e.g. Docker --memory ) when one is set ( #34947 )\n- A number of small command-line flag and logging issues have been fixed ( #33880 , #34732 , #34943 , #34948 , #35011 , #35104 , #35116 , #35136 )\n- A number of long-deprecated command-line flags have been removed ( #35021 )\n RPC\n- \n eth_baseFee has been added, returning the base fee of the next block ( #34904 , #35023 )\n- \n eth_capabilities has been added, letting clients discover which historical data a node can serve ( #33886 )\n- \n debug_clearTxpool has been added to clear the transaction pool ( #33347 , #35130 )\n- \n State-reading methods ( eth_getBalance , eth_getCode , eth_getStorageAt , etc.) now default the block parameter to latest when omitted ( #35100 )\n- \n Fixes for eth_simulateV1 : an incorrect \"base fee too low\" error code and a pre-Shanghai withdrawal regression ( #34951 , #34939 )\n- \n debug_setHead now propagates rewind errors instead of silently ignoring them ( #35001 )\n- \n EIP-7702 transactions with a nil To address are now rejected ( "
+        }
+      ]
+    },
+    "arbitrum": {
+      "repo": "OffchainLabs/nitro",
+      "capturedAt": "2026-12-17T15:04:39.310Z",
+      "telemetry": {
+        "height": 534187798,
+        "timestamp": "2026-12-17T15:05:47.000Z",
+        "blockTimeSec": 0.25,
+        "rpc": "https://arbitrum-one-rpc.publicnode.com",
+        "hash": "0xc146b65421b573ccc7f78b42d073653d892160eccbed81afc1bd5fdad10f58d6"
+      },
+      "releases": [
+        {
+          "tag": "v3.13.0",
+          "title": "Arbitrum Nitro v3.13.0",
+          "publishedAt": "2026-12-08T18:22:58Z",
+          "link": "https://github.com/OffchainLabs/nitro/releases/tag/v3.13.0",
+          "body": "This release is available as a Docker Image on Docker Hub at offchainlabs/nitro-node:v3.13.0-b72783f \nThis Docker image specifies default flags in its entrypoint which should be replicated if you're overriding the entrypoint: /usr/local/bin/nitro --validation.wasm.allowed-wasm-module-roots /home/user/nitro-legacy/machines,/home/user/target/machines \n If you're running a validator without a split validation server (this will be true of most validators), you should instead use the image offchainlabs/nitro-node:v3.13.0-b72783f-validator which has the extra script /usr/local/bin/split-val-entry.sh as the entrypoint.\n v3.13.0 - 2026-11-16\n Security\n- Feed relay client IP detection is now configurable via --node.feed.output.client-ip-header (defaults to CF-Connecting-IP ) and --node.feed.output.client-ip-from-socket (use the TCP socket address instead of a proxy header), and header values reporting non-public addresses are rejected instead of falling back to the socket address, preventing per-IP connection limit evasion via spoofed headers. [commit] \n- Build Nitro with Go 1.27.3. [commit] \n Configuration\n- execution.stylus-target.amd64 default now includes the popcnt CPU feature. [commit] \n- Add node.feed.input.rest.enable (default false). [commit] \n- Add node.feed.input.rest.url , required when node.feed.input.rest.enable is set. [commit] \n- Add node.feed.input.rest.timeout (default 10s). [commit] \n- Breaking: legacy Arbitrum genesis rejected by --chain ; use chain-info or --genesis . [commit] \n- Added execution.stylus-target.allow-offchain-activation . [commit] \n- node.feed.input.rest.url is now optional. [commit] \n- Breaking: Removed the --node.message-extraction.* flags; delete them from config files. [commit] \n- Breaking: Removed execution.expose-multi-gas . [commit] \n- Breaking: Removed blocks-reexecutor.validate-multigas . [commit] \n- Added execution.sequencer.pga.size-penalty-exponent . [commit] \n- Added --conf.url to load a config file from a URL, refetched every --conf.reload-interval . [commit] \n- Added --conf.url-max-size to limit the size of the config file downloaded from --conf.url . [commit] \n- Added --conf.url-timeout to set the timeout for downloading the --conf.url config file. [commit] \n- Breaking: removed execution.caching.state-size-tracking ; geth retired the state sizer. [commit] \n- Breaking: GCS DAS access-token and access-token-file accep"
+        },
+        {
+          "tag": "v3.12.4",
+          "title": "Arbitrum Nitro v3.12.4",
+          "publishedAt": "2026-11-19T22:21:44Z",
+          "link": "https://github.com/OffchainLabs/nitro/releases/tag/v3.12.4",
+          "body": "This release is available as a Docker Image on Docker Hub at offchainlabs/nitro-node:v3.12.4-960ca0a \nThis Docker image specifies default flags in its entrypoint which should be replicated if you're overriding the entrypoint: /usr/local/bin/nitro --validation.wasm.allowed-wasm-module-roots /home/user/nitro-legacy/machines,/home/user/target/machines \n If you're running a validator without a split validation server (this will be true of most validators), you should instead use the image offchainlabs/nitro-node:v3.12.4-960ca0a-validator which has the extra script /usr/local/bin/split-val-entry.sh as the entrypoint.\n v3.12.4 - 2026-11-09\n Configuration\n- Added tx-pre-checker.max-pending-conditional-txs , hot-reloadable; 0 (the default) disables the cap. [commit] \n Added\n- A node can cap conditional transactions in flight, rejecting extras with RPC error -32012. [commit] \n- Added metric arb/txprechecker/conditionaltx/pending/gauge . [commit] \n- Added metric arb/txprechecker/conditionaltx/rejected/pendingcap/counter . [commit] \n Changed\n- JSON-RPC methods now reject null for a required argument, such as the transaction in eth_call . [commit] \n Fixed\n- Speed up JSON-RPC request decoding, which stalled block production during large request bursts. [commit] \n- Cleanup tracer memory management. [commit] \n v3.12.3 - 2026-10-26\n Configuration\n- Add --execution.sequencer.fifo.size-sampling-max-exponent . [commit] \n- Add --execution.sequencer.fifo.size-sampling-grace-blocks . [commit] \n- Add --execution.sequencer.fifo.size-sampling-min-tx-size . [commit] \n- Add --execution.sequencer.reject-noop-replacements . [commit] \n- Add --execution.sequencer.pga.min-priority-fee-percent-bump-to-replace . [commit] \n Added\n- Add metric arb/sequencer/fifo/sizesampling/skipped . [commit] \n- Add metric arb/sequencer/fifo/sizesampling/exponent . [commit] \n- Add metric arb/sequencer/pending/count/gauge . [commit] \n- Add metric arb/sequencer/pending/count/histogram . [commit] \n- Add metric arb/sequencer/pending/rejected/alreadyknown/counter . [commit] \n- Add metric arb/sequencer/pending/rejected/noncepending/counter . [commit] \n- Add metric arb/sequencer/pending/rejected/replaceunderpriced/counter . [commit] \n- Add metric arb/sequencer/pending/replaced/counter . [commit] \n Changed\n- Small transactions can overtake large ones after consecutive data-limited FIFO blocks. [commit] \n- The sequenc"
+        },
+        {
+          "tag": "v3.12.2",
+          "title": "Arbitrum Nitro v3.12.2",
+          "publishedAt": "2026-10-27T13:27:32Z",
+          "link": "https://github.com/OffchainLabs/nitro/releases/tag/v3.12.2",
+          "body": "This release is available as a Docker Image on Docker Hub at offchainlabs/nitro-node:v3.12.2-5f02f3f \nThis Docker image specifies default flags in its entrypoint which should be replicated if you're overriding the entrypoint: /usr/local/bin/nitro --validation.wasm.allowed-wasm-module-roots /home/user/nitro-legacy/machines,/home/user/target/machines \n If you're running a validator without a split validation server (this will be true of most validators), you should instead use the image offchainlabs/nitro-node:v3.12.2-5f02f3f-validator which has the extra script /usr/local/bin/split-val-entry.sh as the entrypoint.\n v3.12.2 - 2026-10-14\n Added\n- Add transaction-feed client example implementation. [commit] \n Fixed\n- Fix for head truncation below a diverged tail group. [commit] \n- The sequencer survives a panic while sequencing a delayed message, retrying it after a minute. [commit] \n- Returning to 3.12.x after running 3.11.x no longer deletes recent blocks. [commit]"
+        },
+        {
+          "tag": "v3.12.1",
+          "title": "Arbitrum Nitro v3.12.1",
+          "publishedAt": "2026-10-02T22:54:03Z",
+          "link": "https://github.com/OffchainLabs/nitro/releases/tag/v3.12.1",
+          "body": "This release is available as a Docker Image on Docker Hub at offchainlabs/nitro-node:v3.12.1-70fa99a \nThis Docker image specifies default flags in its entrypoint which should be replicated if you're overriding the entrypoint: /usr/local/bin/nitro --validation.wasm.allowed-wasm-module-roots /home/user/nitro-legacy/machines,/home/user/target/machines \n If you're running a validator without a split validation server (this will be true of most validators), you should instead use the image offchainlabs/nitro-node:v3.12.1-70fa99a-validator which has the extra script /usr/local/bin/split-val-entry.sh as the entrypoint.\n v3.12.1 - 2026-09-29\n Configuration\n- Add node.feed.input.rest.enable (default false). [commit] \n- Add node.feed.input.rest.url , required when node.feed.input.rest.enable is set. [commit] \n- Add node.feed.input.rest.timeout (default 10s). [commit] \n- Added execution.stylus-target.allow-offchain-activation . [commit] \n- node.feed.input.rest.url is now optional. [commit] \n Added\n- Feed clients can fill gaps from the feed's REST backlog instead of the websocket backlog. [commit] \n- Add arb/feed/backfill/runs . [commit] \n- Add arb/feed/backfill/chunks . [commit] \n- Add arb/feed/backfill/messages . [commit] \n- Add arb/feed/backfill/chunks_missing . [commit] \n- Add arb/feed/backfill/errors . [commit] \n- Add arb/feed/backfill/permanent_errors . [commit] \n Changed\n- Breaking: Stylus activation is refused for eth_call and eth_estimateGas by default. [commit] \n- Feed REST backfill reads from the feed's host when no REST url is set. [commit] \n Fixed\n- debug_traceCall and eth_simulateV1 no longer crash on chains that collect tips. [commit]"
+        },
+        {
+          "tag": "v3.11.5",
+          "title": "Arbitrum Nitro v3.11.5",
+          "publishedAt": "2026-10-02T22:52:00Z",
+          "link": "https://github.com/OffchainLabs/nitro/releases/tag/v3.11.5",
+          "body": "This release is available as a Docker Image on Docker Hub at offchainlabs/nitro-node:v3.11.5-7d41882 \nThis Docker image specifies default flags in its entrypoint which should be replicated if you're overriding the entrypoint: /usr/local/bin/nitro --validation.wasm.allowed-wasm-module-roots /home/user/nitro-legacy/machines,/home/user/target/machines \n If you're running a validator without a split validation server (this will be true of most validators), you should instead use the image offchainlabs/nitro-node:v3.11.5-7d41882-validator which has the extra script /usr/local/bin/split-val-entry.sh as the entrypoint.\n v3.11.5 - 2026-09-28\n Changed\n- Stylus activation is refused for eth_call and eth_estimateGas by default. [commit]"
+        },
+        {
+          "tag": "v3.12.0",
+          "title": "Arbitrum Nitro v3.12.0",
+          "publishedAt": "2026-10-02T22:53:11Z",
+          "link": "https://github.com/OffchainLabs/nitro/releases/tag/v3.12.0",
+          "body": "This release is available as a Docker Image on Docker Hub at offchainlabs/nitro-node:v3.12.0-ebe9e83-stripped \nThis Docker image specifies default flags in its entrypoint which should be replicated if you're overriding the entrypoint: /usr/local/bin/nitro --validation.wasm.allowed-wasm-module-roots /home/user/nitro-legacy/machines,/home/user/target/machines \n v3.12.0 - 2026-09-22\n Configuration\n- Add --execution.sequencer.poll-interval . [commit] \n- Breaking: Remove --execution.sequencer.read-from-tx-queue-timeout . [commit] \n- Add --execution.transaction-feed.enable . [commit] \n- Add --execution.transaction-feed.addr . [commit] \n- Add --execution.transaction-feed.port . [commit] \n- Add --execution.transaction-feed.client-buf . [commit] \n- Add --execution.transaction-feed.broadcast-buf . [commit] \n- Add --execution.transaction-feed.write-timeout . [commit] \n- Add --execution.transaction-feed.ping-interval . [commit] \n- Add --execution.transaction-feed.handshake-timeout . [commit] \n- Change the default of --node.batch-poster.data-poster.min-blob-tx-tip-cap-gwei . [commit] \n- Change the default of --node.batch-poster.data-poster.blob-tx-replacement-times . [commit] \n- Breaking: Rename --execution.sequencer.experimental-pga.* to --execution.sequencer.pga.* . [commit] \n- --node.batch-poster.ignore-blob-price now defaults to true . [commit] \n- Add --execution.sequencer.max-block-tx-candidates . [commit] \n- Add --execution.caching.node-full-value-checkpoint . [commit] \n- Add init.genesis-json .\n- Add init.genesis-mode .\n- Breaking: Remove --execution.transaction-filtering.address-filter.s3.* . [commit] \n- Breaking: Remove --execution.transaction-filtering.address-filter.poll-interval . [commit] \n- Add execution.transaction-filtering.address-filter.files . [commit] \n- Add --execution.transaction-filtering.address-filter.static-list . [commit] \n- Add per-file min-bytes-per-hash-entry to the address filter. [commit] \n- Add the plaintext hashing scheme for address filter hash lists. [commit] \n- Add --count-steps to the arbitrator prover CLI. [commit] \n- Add --node.block-recordings-pruner.enable . [commit] \n- --node.batch-poster.data-poster.dangerous.clear-dbstorage now also clears Redis storage. [commit] \n Added\n- Add verifiable (SP1) compiler for Stylus programs (from wasm to rv64). [commit] \n- Add ValidationInput::from_request_allowing_missing_binaries and SP1_BOOTL"
+        },
+        {
+          "tag": "v3.11.4",
+          "title": "Arbitrum Nitro v3.11.4",
+          "publishedAt": "2026-09-25T22:58:24Z",
+          "link": "https://github.com/OffchainLabs/nitro/releases/tag/v3.11.4",
+          "body": "This release is available as a Docker Image on Docker Hub at offchainlabs/nitro-node:v3.11.4-7d5ac27 \nThis Docker image specifies default flags in its entrypoint which should be replicated if you're overriding the entrypoint: /usr/local/bin/nitro --validation.wasm.allowed-wasm-module-roots /home/user/nitro-legacy/machines,/home/user/target/machines \n If you're running a validator without a split validation server (this will be true of most validators), you should instead use the image offchainlabs/nitro-node:v3.11.4-7d5ac27-validator which has the extra script /usr/local/bin/split-val-entry.sh as the entrypoint.\n v3.11.4 - 2026-09-09\n Changed\n- The BoLD staker's \"Waiting for more batches to post next assertion\" log now includes a reason field. [commit] \n Fixed\n- Parent chain headers with the Glamsterdam devnet-8 fields blockAccessListHash (EIP-7928) and slotNumber (EIP-7843) are now decoded and reproduce the canonical block hash. [commit] \n- eth_getProof now rejects requests with more than 1024 storage keys instead of allocating unbounded memory, matching upstream geth's limit. [commit] \n- The batch poster no longer treats a reverted gas estimation as a successful estimate of zero gas. [commit] \n- eth_feeHistory now rejects requests with more than 100 reward percentiles. [commit]"
+        },
+        {
+          "tag": "v3.11.3",
+          "title": "Arbitrum Nitro v3.11.3",
+          "publishedAt": "2026-08-18T14:35:40Z",
+          "link": "https://github.com/OffchainLabs/nitro/releases/tag/v3.11.3",
+          "body": "This release is available as a Docker Image on Docker Hub at offchainlabs/nitro-node:v3.11.3-beb2108 \nThis Docker image specifies default flags in its entrypoint which should be replicated if you're overriding the entrypoint: /usr/local/bin/nitro --validation.wasm.allowed-wasm-module-roots /home/user/nitro-legacy/machines,/home/user/target/machines \n If you're running a validator without a split validation server (this will be true of most validators), you should instead use the image offchainlabs/nitro-node:v3.11.3-beb2108-validator which has the extra script /usr/local/bin/split-val-entry.sh as the entrypoint.\n v3.11.3 - 2026-08-03\n Fixed\n- Capture panics on prefetch-tx execution and log them instead of returning. [commit] \n- Filter retryable submissions by who actually gets funds, and catch filtered L1 senders/depositors that previously slipped through. [commit] \n Changed\n- Filtered transactions rejected by the sequencer now return the RPC error message \"Transaction rejected by chain policy\" instead of the generic \"internal error\". [commit] \n- Filtered-tx reports are now logged node-side when reported. Unbounded fields truncated to keep entries compact. [commit] \n- cmd/filtering-report forwarder no longer logs the full report body; its forward success/failure logs now include only the report id and tx hash. [commit] \n- Onchain-filtered transactions now trace (e.g. debug_traceTransaction ) with the error message \"Transaction rejected by chain policy\", matching the RPC rejection message. [commit]"
+        }
+      ]
+    },
+    "solana": {
+      "repo": "anza-xyz/agave",
+      "capturedAt": "2026-12-17T15:04:39.310Z",
+      "telemetry": {
+        "height": 482649605,
+        "timestamp": "2026-12-17T15:04:39.310Z",
+        "blockTimeSec": 0.4,
+        "rpc": "https://solana-rpc.publicnode.com"
+      },
+      "releases": [
+        {
+          "tag": "v4.5.1",
+          "title": "Release v4.5.1",
+          "publishedAt": "2026-12-16T17:16:05Z",
+          "link": "https://github.com/anza-xyz/agave/releases/tag/v4.5.1",
+          "body": "https://github.com/anza-xyz/agave/blob/v4.5/CHANGELOG.md \n What's Changed\n- v4.5: runtime: perf: defer lt hashing of modified accounts (backport of #17372 ) by @mergify [bot] in #17373 \n- v4.5: snapshot: Stops populating the manifest's stakes field (backport of #16541 ) by @mergify [bot] in #17367 \n- v4.5: ignore RUSTSEC-2026-0675 (ecdsa) by @nbelenkov in #17416 \n- v4.5: accounts-db: Tracks footprint of accounts write cache more accurately (backport of #17389 ) by @mergify [bot] in #17454 \n- v4.5: fix(runtime): halve the entry bytes budget per slot (backport of #17419 ) by @mergify [bot] in #17424 \n- Bump version to 4.5.1 by @agave-version-bumper[bot] in #17477 \n Full Changelog : v4.5.0...v4.5.1"
+        },
+        {
+          "tag": "v4.5.0",
+          "title": "Release v4.5.0",
+          "publishedAt": "2026-12-11T20:57:02Z",
+          "link": "https://github.com/anza-xyz/agave/releases/tag/v4.5.0",
+          "body": "This is stable release recommended for general adoption.\nIt is also recommended for Testnet and Devnet.\n https://github.com/anza-xyz/agave/blob/v4.5/CHANGELOG.md \n What's Changed\n- v4.5: Ignore RUSTSEC-2026-0620 in cargo audit (backport of #17153 ) by @mergify [bot] in #17161 \n- v4.5: ci: remove ci/intercept.sh (backport of #16747 ) by @mergify [bot] in #17311 \n- v4.5: Do not call channel-info on every buildkite job (backport #17154 ) by @mergify [bot] in #17312 \n- v4.5: ignore RUSTSEC-2026-0649, RUSTSEC-2026-0650 (serde_json) by @cfkelly18 in #17318 \n- v4.5: turbine: reject shreds &gt; 100 min ahead of local root slot (backport of #17157 ) by @mergify [bot] in #17321 \n- v4.5: ignore RUSTSEC-2026-0659 (serde_json) by @cfkelly18 in #17337 \n- v4.5: feature-set: Update to multisig keys (backport of #17332 ) by @mergify [bot] in #17335 \n- Bump version to 4.5.0 by @agave-version-bumper[bot] in #17338 \n Full Changelog : v4.5.0-rc.1...v4.5.0"
+        },
+        {
+          "tag": "v5.0.0-alpha.2",
+          "title": "Release v5.0.0-alpha.2",
+          "publishedAt": "2026-12-08T22:00:00Z",
+          "link": "https://github.com/anza-xyz/agave/releases/tag/v5.0.0-alpha.2",
+          "body": "This is a pre-release for testing only. Do not deploy to mainnet, testnet, or any production host.\n https://github.com/anza-xyz/agave/blob/master/CHANGELOG.md#edge-channel \n What's Changed\n- turbine: removes support for MigrationStatus by @akhi3030 in #16931 \n- Network: Remove Multihoming Support by @gregcusack in #16883 \n- runtime: tests: add ebpp late deployment test by @buffalojoec in #16977 \n- snapshots: create the accounts db while fastboot opens storage files by @kskalski in #16917 \n- chore(deps): bump aya-ebpf from 0.2.1 to 0.3.0 by @dependabot [bot] in #16902 \n- bugfix: runtime: handle AG migration correctly by @akhi3030 in #16976 \n- runtime: remove simple-vote transaction metadata by @AshwinSekar in #16965 \n- chore(deps): bump anza-xtask from 0.2.6 to 0.2.7 by @yihau in #16988 \n- ci(dependabot): bump dependencies with anza-xtask bump-dependency by @kskalski in #16991 \n- solana-client: AG cleanup by @alexpyattaev in #16791 \n- rpc: /v0/circulating-supply requires --full-rpc-api by @brooksprumo in #16996 \n- runtime: give each snapshot file its own wincode config by @kskalski in #16946 \n- chore(deps): bump prost, prost-types and prost-build from 0.14.4 to 0.14.6 by @yihau in #16981 \n- chore(deps): bump rustls-webpki from 0.103.16 to 0.103.17 by @dependabot [bot] in #16986 \n- chore(deps): bump zstd from 0.14.3 to 0.14.4 by @dependabot [bot] in #16969 \n- deps: bump url to 2.5.9 (RUSTSEC-2026-0592) by @nbelenkov in #17014 \n- docs: fix rustdoc warnings in gossip and net-utils by @MayurK-cmd in #15873 \n- conformance: emit instr fixtures from the harness by @buffalojoec in #17021 \n- chore: drop stale solana-udp-client workspace dependency by @kskalski in #17023 \n- chore(deps): bump solana-packet from 4.4.1 to 4.5.0 by @dependabot [bot] in #16934 \n- deps(dev-bins): drop the unused agave-precompiles workspace entry by @kskalski in #17025 \n- runtime: tests: quiesce program cache by @buffalojoec in #17020 \n- chore: Enable the wincode feature of solana-program by @kskalski in #17031 \n- feat(rpc): Store loaded accounts data size in transaction status meta by @amilz in #16216 \n- Feature cleanup: SIMD-0387 by @akhi3030 in #17035 \n- vote program: makes last_voted_slot() compatible to vote state v5 by @akhi3030 in #17034 \n- vote program: update method name to post-AG by @akhi3030 in #17032 \n- shred insert: reuse shred merkle root computed in sigverify downstream by @al"
+        },
+        {
+          "tag": "v4.5.0-rc.1",
+          "title": "Release v4.5.0-rc.1",
+          "publishedAt": "2026-11-30T14:19:10Z",
+          "link": "https://github.com/anza-xyz/agave/releases/tag/v4.5.0-rc.1",
+          "body": "This is Mainnet-beta Upgrade Candidate release recommended for 20% adoption.\nIt is also recommended for Testnet and Devnet.\n https://github.com/anza-xyz/agave/blob/v4.5/CHANGELOG.md \n What's Changed\n- v4.5: votor: retransmit each vote 3 times (backport of #17006 ) by @mergify [bot] in #17098 \n- v4.5: pin spl-token-cli to the latest release by @levsha in #17101 \n- v4.5: bls-sigverify: do not ban validator on compressed signature (backport of #16906 ) by @mergify [bot] in #17109 \n- v4.5: quinn: bump vendored anza-quinn crates to vendor.2 (backport of #17130 ) by @mergify [bot] in #17132 \n- v4.5: Fix - AccessVolationHandler (backport of #17053 ) by @mergify [bot] in #17083 \n- Bump version to 4.5.0-rc.1 by @agave-version-bumper[bot] in #17134 \n Full Changelog : v4.5.0-rc.0...v4.5.0-rc.1"
+        },
+        {
+          "tag": "v4.4.2",
+          "title": "Release v4.4.2",
+          "publishedAt": "2026-11-27T22:10:03Z",
+          "link": "https://github.com/anza-xyz/agave/releases/tag/v4.4.2",
+          "body": "This is stable release recommended for general adoption.\n What's Changed\n- v4.4: ci: request an agent with host kernel for xdp tests (backport of #16290 ) by @mergify [bot] in #16787 \n- v4.4: ignore quinn rustsecs by @nbelenkov in #16928 \n- v4.4: ignore RUSTSEC-2026-0544 (libz-sys) by @cfkelly18 in #16953 \n- v4.4: rpc: /v0/circulating-supply requires --full-rpc-api (backport of #16996 ) by @mergify [bot] in #16999 \n- v4.4: ignore RUSTSEC-2026-0592 (url) by @nbelenkov in #17016 \n- v4.4: tpu-client-next: disable unused TLS early data (backport of #16868 ) by @mergify [bot] in #17070 \n- v4.4: quinn: bump vendored anza-quinn crates to agave4.4.2 by @stablebits in #17131 \n- Bump version to 4.4.2 by @agave-version-bumper[bot] in #17133 \n Full Changelog : v4.4.1...v4.4.2"
+        },
+        {
+          "tag": "v4.5.0-rc.0",
+          "title": "Release v4.5.0-rc.0",
+          "publishedAt": "2026-11-26T21:14:48Z",
+          "link": "https://github.com/anza-xyz/agave/releases/tag/v4.5.0-rc.0",
+          "body": "This is Mainnet-beta Upgrade Candidate release.\nIt is recommended for Testnet and Devnet.\n https://github.com/anza-xyz/agave/blob/v4.5/CHANGELOG.md \n What's Changed\n- v4.5: Revert \"bpf_loader: move explicit checks earlier ( #16613 )\" (backport of #16843 ) by @mergify [bot] in #16852 \n- v4.5: ignore RUSTSEC-2026-0538 (quinn-udp) by @nbelenkov in #16927 \n- v4.5: ignore RUSTSEC-2026-0544 (libz-sys) by @cfkelly18 in #16954 \n- v4.5: accounts-db: Reorders SplitFile data entry's fields (backport of #16882 ) by @mergify [bot] in #16884 \n- v4.5: rpc: /v0/circulating-supply requires --full-rpc-api (backport of #16996 ) by @mergify [bot] in #17000 \n- v4.5: ignore RUSTSEC-2026-0592 (url) by @nbelenkov in #17015 \n- v4.5: rpc: Deprecates methods that use account scans (backport of #17045 ) by @mergify [bot] in #17061 \n- v4.5: fix conformance for #16852 by @buffalojoec in #16871 \n- v4.5: tpu-client-next: disable unused TLS early data (backport of #16868 ) by @mergify [bot] in #17071 \n- v4.5: fs: back io-uring buffers with huge pages only when requested (backport of #16797 ) by @mergify [bot] in #16822 \n- Bump version to 4.5.0-rc.0 by @agave-version-bumper[bot] in #17097 \n Full Changelog : v4.5.0-beta.0...v4.5.0-rc.0"
+        },
+        {
+          "tag": "v5.0.0-alpha.1",
+          "title": "Release v5.0.0-alpha.1",
+          "publishedAt": "2026-11-19T21:29:46Z",
+          "link": "https://github.com/anza-xyz/agave/releases/tag/v5.0.0-alpha.1",
+          "body": "This is a pre-release for testing only. Do not deploy to mainnet, testnet, or any production host.\n https://github.com/anza-xyz/agave/blob/master/CHANGELOG.md#edge-channel \n What's Changed\n- refactor(cli): use versioned messages and transactions throughout by @apfitzge in #15524 \n- SIMD504: Shred wire format upstream by @alexpyattaev in #15522 \n- keygen, cli: generate mnemonic entropy without bip39's rand feature by @kskalski in #16240 \n- cost-model: decode system instructions with wincode by @kskalski in #16329 \n- SIMD-565: Add secp256r1 syscalls by @samkim-crypto in #13918 \n- chore(deps): bump arc-swap from 1.9.2 to 1.9.3 by @dependabot [bot] in #16383 \n- chore: Clarify comment in multinode-demo script by @steviez in #16002 \n- [solana-syscalls] clean up abort_on_invalid_curve (SIMD-0137) by @samkim-crypto in #16420 \n- runtime: do not inherit rent epoch by @2501babe in #16387 \n- bpf_loader: encode / decode instructions with wincode by @kskalski in #16415 \n- ChannelSend/ChannelTryRecv traits implementations for wake-channel by @KirillLykov in #16426 \n- SIMD504: discard shreds with invalid LAST_SHRED_IN_SLOT flags early by @alexpyattaev in #16414 \n- chore(deps): bump ur-registry from 1.0.8 to 1.0.9 by @yihau in #16344 \n- clippy: fix needless_borrows_for_generic_args and unnecessary_as_slice by @kskalski in #16273 \n- Enable wincode in place of bincode on sdk interface crates by @kskalski in #16427 \n- [solana-syscalls] Finalize compute unit costs for sol_big_mod_exp by @samkim-crypto in #16231 \n- SIMD-0688: Single Program Runtime Environment by @buffalojoec in #15280 \n- chore(deps): bump octocrab from 0.54.4 to 0.54.5 in /ci/xtask by @dependabot [bot] in #16392 \n- ci: make workspace dev-deps path-only and enforce it by @mircea-c in #16408 \n- feat(rpc): expose direct account reads on minimal validator RPC by @apfitzge in #15955 \n- Purge cache by bank id by @roryharr in #16360 \n- TPU: block vote ingest by @alexpyattaev in #16315 \n- accounts-db: Adds control flow to scan_accounts() callback by @brooksprumo in #16412 \n- Remove shrink's write cache check by @roryharr in #16455 \n- Remove banking trace by @kskalski in #16430 \n- assign arenas to banking workers, rename --experimental-replay-arenas to --experimental-execution-arenas by @alessandrod in #16374 \n- chore: enable vendored for rusb by @yihau in #16243 \n- sbf: enable wincode in place of bincode on solana-syste"
+        },
+        {
+          "tag": "v4.5.0-beta.0",
+          "title": "Release v4.5.0-beta.0",
+          "publishedAt": "2026-11-26T21:15:37Z",
+          "link": "https://github.com/anza-xyz/agave/releases/tag/v4.5.0-beta.0",
+          "body": "This is a testnet release.\n https://github.com/anza-xyz/agave/blob/v4.5/CHANGELOG.md \n What's Changed\n- refactor(cli): use versioned messages and transactions throughout by @apfitzge in #15524 \n- SIMD504: Shred wire format upstream by @alexpyattaev in #15522 \n- keygen, cli: generate mnemonic entropy without bip39's rand feature by @kskalski in #16240 \n- cost-model: decode system instructions with wincode by @kskalski in #16329 \n- SIMD-565: Add secp256r1 syscalls by @samkim-crypto in #13918 \n- chore(deps): bump arc-swap from 1.9.2 to 1.9.3 by @dependabot [bot] in #16383 \n- chore: Clarify comment in multinode-demo script by @steviez in #16002 \n- [solana-syscalls] clean up abort_on_invalid_curve (SIMD-0137) by @samkim-crypto in #16420 \n- runtime: do not inherit rent epoch by @2501babe in #16387 \n- bpf_loader: encode / decode instructions with wincode by @kskalski in #16415 \n- ChannelSend/ChannelTryRecv traits implementations for wake-channel by @KirillLykov in #16426 \n- SIMD504: discard shreds with invalid LAST_SHRED_IN_SLOT flags early by @alexpyattaev in #16414 \n- chore(deps): bump ur-registry from 1.0.8 to 1.0.9 by @yihau in #16344 \n- clippy: fix needless_borrows_for_generic_args and unnecessary_as_slice by @kskalski in #16273 \n- Enable wincode in place of bincode on sdk interface crates by @kskalski in #16427 \n- [solana-syscalls] Finalize compute unit costs for sol_big_mod_exp by @samkim-crypto in #16231 \n- SIMD-0688: Single Program Runtime Environment by @buffalojoec in #15280 \n- chore(deps): bump octocrab from 0.54.4 to 0.54.5 in /ci/xtask by @dependabot [bot] in #16392 \n- ci: make workspace dev-deps path-only and enforce it by @mircea-c in #16408 \n- feat(rpc): expose direct account reads on minimal validator RPC by @apfitzge in #15955 \n- Purge cache by bank id by @roryharr in #16360 \n- TPU: block vote ingest by @alexpyattaev in #16315 \n- accounts-db: Adds control flow to scan_accounts() callback by @brooksprumo in #16412 \n- Remove shrink's write cache check by @roryharr in #16455 \n- Remove banking trace by @kskalski in #16430 \n- assign arenas to banking workers, rename --experimental-replay-arenas to --experimental-execution-arenas by @alessandrod in #16374 \n- chore: enable vendored for rusb by @yihau in #16243 \n- sbf: enable wincode in place of bincode on solana-system-interface by @kskalski in #16468 \n- programs/sbf: scope solana-only program dependenc"
+        }
+      ]
+    },
+    "bitcoin": {
+      "repo": "bitcoin/bitcoin",
+      "capturedAt": "2026-12-17T15:04:39.310Z",
+      "telemetry": {
+        "height": 980556,
+        "timestamp": "2026-12-17T15:04:39.310Z",
+        "blockTimeSec": 600,
+        "rpc": "https://blockstream.info/api",
+        "hash": "0000000000000000000062d3583f4f76680284e1c0e3a25521ef1ff2e48ab499"
+      },
+      "releases": [
+        {
+          "tag": "v32.2rc1",
+          "title": "v32.2rc1: Bitcoin Core 32.2 release candidate 1",
+          "publishedAt": "2026-12-10T19:10:42Z",
+          "link": "https://github.com/bitcoin/bitcoin/releases/tag/v32.2rc1",
+          "body": "Tree-SHA512: 810071899276b02b72195e14f6b70d92611d8ab42231d375165ee8023708727ca38e305df3b9a38f6cf777dce2af0e324fb548b2e9db4b4b18bdb447dc64deaa"
+        },
+        {
+          "tag": "v31.4rc1",
+          "title": "v31.4rc1: Bitcoin Core 31.4 release candidate 1",
+          "publishedAt": "2026-12-10T18:59:44Z",
+          "link": "https://github.com/bitcoin/bitcoin/releases/tag/v31.4rc1",
+          "body": "Tree-SHA512: 20a4b8ac74bddc41616a353f614e801ba52ec8b6cdc9572e3066ea14d82d8692a399919a3abfe167480ed16af4633446e0ca421605454b9aa3dd7e403fe61941"
+        },
+        {
+          "tag": "v30.6rc1",
+          "title": "v30.6rc1: Bitcoin Core 30.6 release candidate 1",
+          "publishedAt": "2026-12-10T18:46:34Z",
+          "link": "https://github.com/bitcoin/bitcoin/releases/tag/v30.6rc1",
+          "body": "Tree-SHA512: 2891517d9ca89f6c32c92e60e57947a9cb92c58c00a9253bbaf843b963abf572cd2ee35c9eb1585a598bbe5bcef968d850e229d9858f59d287e80d94f165242a"
+        },
+        {
+          "tag": "v31.3",
+          "title": "Bitcoin Core 31.3",
+          "publishedAt": "2026-11-20T11:29:43Z",
+          "link": "https://github.com/bitcoin/bitcoin/releases/tag/v31.3",
+          "body": "Bitcoin Core version 31.3 is now available from:\n https://bitcoincore.org/bin/bitcoin-core-31.3/ \n For the release notes please see the git repository:\n https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-31.3.md \n Do not use the links provided by GitHub. Use the above download links instead, as they are guaranteed to be generated deterministically and signed."
+        },
+        {
+          "tag": "v30.5",
+          "title": "Bitcoin Core 30.5",
+          "publishedAt": "2026-11-20T11:30:35Z",
+          "link": "https://github.com/bitcoin/bitcoin/releases/tag/v30.5",
+          "body": "Bitcoin Core version 30.5 is now available from:\n https://bitcoincore.org/bin/bitcoin-core-30.5/ \n For the release notes please see the git repository:\n https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-30.5.md \n Do not use the links provided by GitHub. Use the above download links instead, as they are guaranteed to be generated deterministically and signed."
+        },
+        {
+          "tag": "v32.1",
+          "title": "Bitcoin Core 32.1",
+          "publishedAt": "2026-10-28T14:23:53Z",
+          "link": "https://github.com/bitcoin/bitcoin/releases/tag/v32.1",
+          "body": "Bitcoin Core version 32.1 is now available from:\n https://bitcoincore.org/bin/bitcoin-core-32.1/ \n For the release notes please see the git repository:\n https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-32.1.md \n Do not use the links provided by GitHub. Use the above download links instead, as they are guaranteed to be generated deterministically and signed."
+        },
+        {
+          "tag": "v31.2",
+          "title": "Bitcoin Core 31.2",
+          "publishedAt": "2026-10-28T14:24:55Z",
+          "link": "https://github.com/bitcoin/bitcoin/releases/tag/v31.2",
+          "body": "Bitcoin Core version 31.2 is now available from:\n https://bitcoincore.org/bin/bitcoin-core-31.2/ \n For the release notes please see the git repository:\n https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-31.2.md \n Do not use the links provided by GitHub. Use the above download links instead, as they are guaranteed to be generated deterministically and signed."
+        },
+        {
+          "tag": "v30.4",
+          "title": "Bitcoin Core 30.4",
+          "publishedAt": "2026-10-28T14:26:15Z",
+          "link": "https://github.com/bitcoin/bitcoin/releases/tag/v30.4",
+          "body": "Bitcoin Core version 30.4 is now available from:\n https://bitcoincore.org/bin/bitcoin-core-30.4/ \n For the release notes please see the git repository:\n https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-30.4.md \n Do not use the links provided by GitHub. Use the above download links instead, as they are guaranteed to be generated deterministically and signed."
+        }
+      ]
+    }
+  }
+}

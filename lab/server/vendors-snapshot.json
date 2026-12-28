@@ -1,0 +1,386 @@
+{
+  "capturedAt": "2026-12-18T02:20:58.478Z",
+  "zan": {
+    "url": "https://status.zan.top",
+    "indicator": "none",
+    "description": "All Systems Operational",
+    "chains": {
+      "Ethereum": {
+        "name": "Ethereum",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Holesky",
+            "status": "operational"
+          },
+          {
+            "name": "Sepolia",
+            "status": "operational"
+          }
+        ]
+      },
+      "Solana": {
+        "name": "Solana",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Devnet",
+            "status": "operational"
+          },
+          {
+            "name": "Testnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "BSC": {
+        "name": "BSC",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Testnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Polygon": {
+        "name": "Polygon",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Amoy",
+            "status": "operational"
+          }
+        ]
+      },
+      "Optimism": {
+        "name": "Optimism",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Goerli",
+            "status": "operational"
+          }
+        ]
+      },
+      "Arbitrum": {
+        "name": "Arbitrum",
+        "status": "operational",
+        "networkLabel": "One",
+        "components": [
+          {
+            "name": "One",
+            "status": "operational"
+          },
+          {
+            "name": "Sepolia",
+            "status": "operational"
+          }
+        ]
+      },
+      "Ton": {
+        "name": "Ton",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Base": {
+        "name": "Base",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "zkSync Era": {
+        "name": "zkSync Era",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Starknet": {
+        "name": "Starknet",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Tron": {
+        "name": "Tron",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Nile",
+            "status": "operational"
+          }
+        ]
+      },
+      "Avalanche": {
+        "name": "Avalanche",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Fuji",
+            "status": "operational"
+          }
+        ]
+      },
+      "Fantom": {
+        "name": "Fantom",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Taiko": {
+        "name": "Taiko",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Mantle": {
+        "name": "Mantle",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Bitcoin": {
+        "name": "Bitcoin",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Testnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Sui": {
+        "name": "Sui",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Testnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Aptos": {
+        "name": "Aptos",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Testnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Core": {
+        "name": "Core",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Pharos": {
+        "name": "Pharos",
+        "status": "operational",
+        "networkLabel": "Testnet",
+        "components": [
+          {
+            "name": "Testnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Mint": {
+        "name": "Mint",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Gravity Alpha": {
+        "name": "Gravity Alpha",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Jovay": {
+        "name": "Jovay",
+        "status": "operational",
+        "networkLabel": "Testnet",
+        "components": [
+          {
+            "name": "Testnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "Near": {
+        "name": "Near",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          },
+          {
+            "name": "Testnet",
+            "status": "operational"
+          }
+        ]
+      },
+      "X Layer": {
+        "name": "X Layer",
+        "status": "operational",
+        "networkLabel": "Mainnet",
+        "components": [
+          {
+            "name": "Mainnet",
+            "status": "operational"
+          }
+        ]
+      }
+    },
+    "incidents": [],
+    "maintenances": []
+  },
+  "chainstack": {
+    "url": "https://status.chainstack.com",
+    "status": "SOMEDEGRADEDPERFORMANCE",
+    "activeIncidents": [
+      {
+        "id": "cmxr7ksol01g11bo4haa8kuao",
+        "name": "Degraded performance on Ethereum, Solana, and Robinhood in Singapore",
+        "started": "2026-12-17T03:46:00.000Z",
+        "status": "MONITORING",
+        "impact": "DEGRADEDPERFORMANCE",
+        "url": "https://status.chainstack.com/cmxr7ksol01g11bo4haa8kuao",
+        "updatedAt": "2026-12-17T07:08:50.829Z"
+      },
+      {
+        "id": "cmxqb3tgs007d1nqehsgfxmyt",
+        "name": "Degraded performance on Elysium Testnet GEN",
+        "started": "2026-12-16T15:50:01.406Z",
+        "status": "INVESTIGATING",
+        "impact": "DEGRADEDPERFORMANCE",
+        "url": "https://status.chainstack.com/cmxqb3tgs007d1nqehsgfxmyt",
+        "updatedAt": "2026-12-16T15:50:01.708Z"
+      },
+      {
+        "id": "cmxmyz2z0023g13muqth323yk",
+        "name": "Degraded performance on Solana Mainnet in New York and Los Angeles",
+        "started": "2026-12-14T06:15:00.000Z",
+        "status": "MONITORING",
+        "impact": "DEGRADEDPERFORMANCE",
+        "url": "https://status.chainstack.com/cmxmyz2z0023g13muqth323yk",
+        "updatedAt": "2026-12-14T09:03:33.990Z"
+      }
+    ],
+    "activeMaintenances": []
+  },
+  "probedVersions": {
+    "polygon": "bor/v2.13.0/linux-amd64/go1.26.12",
+    "tron": "FullNode/GreatVoyage-v4.8.2.4",
+    "eth": "reth/v2.12.1-749867f/linux",
+    "arbitrum": "nitro/v3.13.0+b72783f/linux-amd64/go1.27.3",
+    "bsc": "reth-bsc/v1.0.1-287abd0/linux",
+    "solana": "solana-core/4.5.1",
+    "bitcoin": "Satoshi:32.1.0"
+  }
+}
